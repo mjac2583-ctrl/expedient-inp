@@ -1,0 +1,162 @@
+# .windsurfrules — Guía para Windsurf Agents en EXPEDIENTES
+
+## Proyecto: Sistema INPE de Extracción de Expedientes Judiciales
+
+**Stack:** Next.js 14 (TypeScript) + FastAPI (Python 3.13+)
+**Entorno:** Windows + Tesseract OCR + múltiples proveedores LLM
+
+---
+
+## 🎯 Reglas Principales para Agents
+
+### 1. Responde SIEMPRE en Español
+- Explica código, comandos, decisiones en español
+- Mantén nombres técnicos en inglés (FastAPI, Pydantic, React, etc.)
+- Usa ejemplos en español cuando sea posible
+
+### 2. Frontend: Next.js 14 + TypeScript
+- **Convención:** `PascalCase` para componentes
+- **Estilos:** Tailwind CSS + custom glass morphism
+- **Modo dev:** `npm run dev` en `inpe-demo-web/`
+- **Tipos:** Todos en `inpe-demo-web/types/expediente.ts`
+- **Mock data:** Default `MODO_MOCK=true` en `lib/api.ts`
+- **Cambiar a backend real:** `MODO_MOCK=false` en `lib/api.ts`
+
+### 3. Backend: FastAPI + Pydantic v2
+- **Convención:** `snake_case` para funciones
+- **Config centralizada:** `inpe-mvp-backend/core/config.py` (validada con Pydantic)
+- **Modo dev:** `python -m uvicorn core.main:app --reload --port 8000`
+- **Schemas:** Pydantic v2 en `inpe-mvp-backend/models/schemas.py`
+- **Variables de entorno:** `.env` en `inpe-mvp-backend/` (nunca commitear)
+
+### 4. Proveedores LLM Soportados
+Backend soporta 4 proveedores (configurable con `LLM_PROVIDER` en `.env`):
+- **Cerebras** (recomendado) — `CEREBRAS_API_KEY`
+- **Ollama** — Local, `OLLAMA_HOST + OLLAMA_MODEL`
+- **OpenRouter** — `OPENROUTER_API_KEY`
+- **Azure OpenAI** — `AZURE_OPENAI_ENDPOINT + AZURE_OPENAI_KEY`
+
+**Siempre validar:** `core/config.py` levanta error si faltan variables requeridas
+
+### 5. Backend Incompleto — Prioridades
+**Estado ACTUAL:**
+- ❌ `core/main.py` no existe
+- ❌ `routes/procesar.py` no existe
+- ❌ `services/llm/base.py` vacío
+- ❌ `services/pdf_processor.py` no existe
+- ❌ `services/ocr.py` no existe
+
+**SIEMPRE implementar en este orden:**
+1. `core/main.py` — FastAPI app + CORS middleware
+2. `routes/procesar.py` — Endpoint `POST /procesar` (recibe PDF, retorna `ProcesarResponse`)
+3. `services/llm/__init__.py` → Router que detecta `LLM_PROVIDER`
+4. Implementar cada provider: `cerebras.py`, `ollama.py`, `openrouter.py`, `azure.py`
+5. `services/pdf_processor.py` — PyMuPDF + split de páginas
+6. `services/ocr.py` — Tesseract wrapper para PDFs escaneados
+
+### 6. Sincronización de Tipos
+**CRÍTICO:** Mantener sincronizados:
+- **Frontend:** `ExpedienteData` en `inpe-demo-web/types/expediente.ts`
+- **Backend:** `ExpedienteExtraido` en `inpe-mvp-backend/models/schemas.py`
+
+Si agregas un campo:
+1. Actualiza **ambas** interfaces
+2. Valida esquema Pydantic en backend
+3. Actualiza mock data en `lib/mockData.ts`
+
+### 7. Tesseract OCR Configuración
+Requerido para PDFs escaneados (no nativos).
+**Windows:** Instalar desde https://github.com/UB-Mannheim/tesseract/wiki
+**Linux:** `sudo apt-get install tesseract-ocr tesseract-ocr-spa`
+**macOS:** `brew install tesseract`
+
+**Configurar en `.env`:**
+```env
+TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe  # Windows
+TESSERACT_CMD=/usr/bin/tesseract                            # Linux
+TESSERACT_LANG=spa
+```
+
+---
+
+## 🔴 Problemas Comunes y Soluciones
+
+| Problema | Síntoma | Solución |
+|----------|---------|----------|
+| Backend no inicia | `ValueError: CEREBRAS_API_KEY not set` | Crear `.env` con credenciales LLM |
+| Tesseract falta | `FileNotFoundError: tesseract not installed` | Instalar Tesseract + actualizar `TESSERACT_CMD` en `.env` |
+| Frontend en mock | Datos simulados aunque backend corre | Cambiar `MODO_MOCK=false` en `lib/api.ts` |
+| CORS error | `Access-Control-Allow-Origin` en console | Agregar CORSMiddleware a `core/main.py` |
+| Puerto ocupado | `Address already in use: 8000/3000` | `netstat -ano \| findstr :8000` (Windows) → `taskkill /PID <PID> /F` |
+| OCR falla | `success: true` pero datos vacíos | Verificar Tesseract con `tesseract test.pdf output` |
+
+---
+
+## 📚 Archivos Clave por Tarea
+
+| Tarea | Archivos |
+|-------|----------|
+| Agregar campo | `types/expediente.ts` + `schemas.py` + `mockData.ts` |
+| Cambiar LLM provider | `.env` (actualizar `LLM_PROVIDER` + credenciales) |
+| Crear endpoint | `core/main.py` + `routes/procesar.py` |
+| Implementar LLM | `services/llm/{provider}.py` |
+| PDF processing | `services/pdf_processor.py` |
+| Debug frontend | `lib/api.ts` (cambiar `MODO_MOCK`) |
+| Actualizar colores | `lib/colors.ts` + `PAGE_COLORS` |
+
+---
+
+## ✅ Checklist Antes de Tocar Código
+
+- [ ] Leí `AGENTS.md` sección "Estructura de Directorios"
+- [ ] Leí `AGENTS.md` sección "Tipos de Datos Principales"
+- [ ] Entiendo el flujo: Frontend → Backend → LLM → PDF Processor
+- [ ] Sé qué archivo(s) necesito editar
+- [ ] He validado que `.env` existe (si es backend)
+- [ ] He probado comandos dev en mi máquina
+
+---
+
+## 🚀 Quick Commands
+
+```bash
+# Frontend dev
+cd inpe-demo-web && npm run dev
+
+# Backend dev (requiere .env)
+cd inpe-mvp-backend && python -m uvicorn core.main:app --reload
+
+# Instalar backend
+pip install -r requirements.txt
+
+# Validar Python
+python -c "import core.config; print('✅ Config valido')"
+
+# Tests
+cd inpe-mvp-backend && pytest -v
+
+# Cambiar a modo backend real
+# 1. Editar: inpe-demo-web/lib/api.ts
+# 2. Línea: const MODO_MOCK = false;
+# 3. Restart frontend: npm run dev
+```
+
+---
+
+## 📖 Referencias
+
+- **AGENTS.md** — Documentación completa del proyecto
+- **types/expediente.ts** — Tipos TypeScript compartidos
+- **models/schemas.py** — Schemas Pydantic para backend
+- **core/config.py** — Configuración centralizada
+- **core/main.py** — APP FastAPI (PENDIENTE CREAR)
+
+---
+
+## 💡 Tips para Agents
+
+1. **Antes de crear un archivo backend:** Revisa `models/schemas.py` para ver la estructura esperada
+2. **Antes de modificar tipos:** Busca todas las referencias a `ExpedienteData` en frontend y `ExpedienteExtraido` en backend
+3. **Cuando agregues un provider LLM:** Copia el patrón de `services/llm/base.py` (aunque esté vacío, hereda de LLMProvider)
+4. **Testing rápido:** Cambiar `MODO_MOCK=false` en `lib/api.ts` + refrescar browser
+5. **Debug backend:** Agregar `LOG_LEVEL=DEBUG` en `.env` para más verbosidad

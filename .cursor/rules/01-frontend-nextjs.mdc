@@ -1,0 +1,32 @@
+---
+description: Reglas para frontend Next.js React TypeScript.
+globs: ["apps/web/**/*.tsx", "apps/web/**/*.ts", "apps/web/**/*.css"]
+alwaysApply: false
+---
+
+# Frontend
+
+## Stack
+
+- Next.js App Router.
+- React functional components.
+- TypeScript strict.
+- Tailwind CSS.
+- shadcn/ui para componentes base.
+
+## UX obligatoria
+
+- Bandejas claras por estado.
+- Grillas con filtros por fecha, estado, juzgado, imputado, vencimiento y marca.
+- Vista de detalle con pestañas: Resumen, Documentos, Extracción, Jornadas, Auditoría, Notificaciones.
+- Pantalla de extracción con comparación: valor extraído / valor validado / evidencia / confianza.
+- Mostrar progreso de OCR/extracción con SSE.
+
+## Patrones
+
+- Componentes pequeños.
+- Hooks para llamadas API.
+- No poner claves en frontend salvo anon key permitida.
+- Manejo de errores visible y profesional.
+- Estados de carga y vacío.
+- Confirmación antes de acciones críticas: validar, cerrar, enviar comunicación, exportar masivo.

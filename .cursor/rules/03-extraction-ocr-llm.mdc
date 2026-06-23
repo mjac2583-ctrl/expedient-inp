@@ -1,0 +1,24 @@
+---
+description: Reglas para OCR, Ollama y extracción estructurada.
+globs: ["apps/api/**/*ocr*.py", "apps/api/**/*extract*.py", "apps/api/**/*ollama*.py", "apps/api/**/*schema*.py"]
+alwaysApply: false
+---
+
+# OCR + LLM
+
+## Reglas obligatorias
+
+- Tesseract se usa para texto por página.
+- Ollama se usa para extracción semántica con JSON Schema.
+- Usar temperatura 0 para extracción.
+- Definir schemas Pydantic para cada respuesta del LLM.
+- Guardar por campo: valor, página, texto fuente, confianza, estado, bbox si existe.
+- Regex solo para normalización y validación puntual.
+- Detectar inconsistencias y devolverlas como objetos estructurados.
+
+## No hacer
+
+- No enviar documentos a APIs externas.
+- No asumir campos ausentes.
+- No generar valores por imaginación.
+- No mezclar OCR bruto con dato validado en la misma tabla sin estado.

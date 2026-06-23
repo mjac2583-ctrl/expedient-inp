@@ -1,0 +1,29 @@
+---
+description: Reglas para backend FastAPI.
+globs: ["apps/api/**/*.py"]
+alwaysApply: false
+---
+
+# Backend FastAPI
+
+## Reglas
+
+- Usar Pydantic para request/response/extracciones.
+- Separar routers, services, repositories, schemas y core config.
+- No acceder a variables de entorno directamente fuera de `core/config.py`.
+- Registrar auditoría para cambios de datos y estados.
+- Endpoints críticos deben validar rol/permisos.
+- No imprimir documentos completos en logs.
+
+## SSE
+
+- Implementar endpoints SSE para progreso de procesamiento.
+- Cada evento debe incluir `event`, `data`, `expediente_id`, `step`, `progress`, `message`.
+- Manejar desconexión del cliente.
+
+## Extracción
+
+- OCR y LLM deben ser servicios desacoplados.
+- El LLM debe devolver JSON validado por Pydantic.
+- Si falla validación, guardar error y permitir reintento.
+- No sobrescribir valores validados.

@@ -1,0 +1,23 @@
+---
+description: Reglas para base de datos Supabase/Postgres.
+globs: ["infra/supabase/**/*.sql", "apps/api/**/*repository*.py", "apps/api/**/*db*.py"]
+alwaysApply: false
+---
+
+# Supabase/Postgres
+
+## Reglas
+
+- Usar UUID como PK.
+- Usar timestamps `created_at`, `updated_at`.
+- Tablas de auditoría deben ser append-only.
+- Usar migraciones versionadas.
+- Definir índices por expediente, imputado, estado, fechas y correlativo.
+- RLS habilitado en tablas sensibles.
+- No borrar físicos documentos/auditoría; usar estado lógico si aplica.
+
+## Separación
+
+- `extracciones` y `extraccion_campos` son staging/propuesta.
+- `expedientes` e `imputados` contienen dato validado/operativo.
+- Cambios manuales siempre generan auditoría.

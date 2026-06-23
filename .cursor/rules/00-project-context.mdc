@@ -1,0 +1,32 @@
+---
+description: Contexto global del proyecto INPE Expedientes. Aplicar siempre.
+alwaysApply: true
+---
+
+# Contexto global
+
+Estás desarrollando una aplicación local-first para gestión y extracción de expedientes INPE.
+
+## Objetivo
+Procesar expedientes PDF/imagen, extraer campos judiciales/penitenciarios complejos con OCR + LLM local, permitir validación humana, gestionar estados, jornadas, auditoría, reportes y notificaciones.
+
+## Stack obligatorio
+
+- Frontend: Next.js + React + TypeScript + Tailwind + shadcn/ui.
+- Backend: Python + FastAPI.
+- Streaming de progreso: SSE.
+- OCR: Tesseract local.
+- LLM: Ollama local.
+- Datos/Auth/Storage: Supabase local/self-hosted.
+- DB: Postgres.
+- Contenedores: Docker Compose.
+
+## Reglas generales
+
+- No uses servicios cloud para procesar documentos reales.
+- No hardcodees secretos.
+- No uses regex como mecanismo principal de extracción.
+- Todo dato crítico extraído debe tener evidencia, página, texto fuente, confianza y estado de validación.
+- Ningún valor validado debe sobrescribirse automáticamente por una nueva extracción.
+- Prioriza código mantenible, modular y seguro.
+- Si falta información, implementa interfaces y TODOs explícitos, no inventes integraciones.
